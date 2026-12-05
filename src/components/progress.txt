@@ -1,0 +1,48 @@
+PricePilot Project Status (Resume Prompt)
+
+Continue my PricePilot project from this checkpoint.
+
+Current Status:
+- Next.js application running successfully
+- Supabase connected and authentication working
+- Products displayed on homepage
+- Dynamic product pages working using slug routing
+- Product details page displays pricing data
+- WatchButton component created
+- watchlists table created in Supabase
+- product_id column is UUID
+- WATCH PRICE button successfully inserts records into watchlists
+- Duplicate watchlist entries are prevented by a unique index
+
+Important Files:
+- src/app/product/[slug]/page.tsx
+- src/components/WatchButton.tsx
+- src/lib/products.ts
+- src/lib/supabase.ts
+- src/lib/watchlist.ts
+
+Completed Features:
+- Sign in
+- Product listing
+- Product detail page
+- Pricing display
+- Add product to watchlist
+
+Next Feature:
+Build a Watchlist page at:
+
+src/app/watchlist/page.tsx
+
+Requirements:
+- Show all products watched by the currently signed-in user
+- Display product title and current price
+- Link each item back to its product page
+- Handle users with an empty watchlist
+- Use existing Supabase authentication
+
+Notes:
+- Watchlists insert is working.
+- We temporarily disabled RLS while debugging.
+- Before production, RLS policies need to be re-enabled and configured correctly.
+
+Please continue from building the Watchlist page without repeating previously completed steps.

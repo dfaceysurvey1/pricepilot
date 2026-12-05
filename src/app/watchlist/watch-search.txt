@@ -1,0 +1,2 @@
+page.tsx:1:export default function WatchlistPage() {
+page.tsx:4:          <h1>My Watchlist</h1>
