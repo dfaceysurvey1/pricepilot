@@ -19,7 +19,7 @@ export default function WatchButton({
     }
 
     try {
-      await addToWatchlist(user.id, productId);
+      await addToWatchlist(user.email!, productId);
 
       alert("Added to watchlist!");
 } catch (error: any) {

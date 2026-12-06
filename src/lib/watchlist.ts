@@ -6,14 +6,13 @@ const supabase = createClient(
 );
 
 export async function addToWatchlist(
-  userId: string,
+  email: string,
   productId: string
-
 ) {
   const { error } = await supabase
     .from("watches")
     .insert({
-      user_id: userId,
+      email,
       product_id: productId,
     });
 
