@@ -11,7 +11,7 @@ export async function addToWatchlist(
 
 ) {
   const { error } = await supabase
-    .from("watchlists")
+    .from("watches")
     .insert({
       user_id: userId,
       product_id: productId,
