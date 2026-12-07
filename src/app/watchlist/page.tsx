@@ -1,7 +1,95 @@
-export default function WatchlistPage() {
-  return (
-    <div>
-          <h1>My Watchlist</h1>
-    </div>
+"use client";
+
+import { useEffect, useState } from "react";
+import { createClient } from "@supabase/supabase-js";
+
+const supabase = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 );
+
+export default function WatchlistPage() {
+  const [items, setItems] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadWatchlist();
+  }, []);
+
+  async function loadWatchlist() {
+    try {
+      const email = localStorage.getItem("email");
+
+      if (!email) {
+        setLoading(false);
+        return;
+      }
+
+      const { data: watches, error: watchError } = await supabase
+        .from("watches")
+        .select("*")
+        .eq("email", email);
+
+      if (watchError) throw watchError;
+
+      if (!watches?.length) {
+        setItems([]);
+        setLoading(false);
+        return;
+      }
+
+      const productIds = watches.map((w) => w.product_id);
+
+      const { data: products, error: productError } = await supabase
+        .from("products")
+        .select("*")
+        .in("id", productIds);
+
+      if (productError) throw productError;
+
+      setItems(products || []);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  return (
+    <div style={{ padding: "24px" }}>
+      <h1>My Watchlist</h1>
+
+      {loading && <p>Loading...</p>}
+
+      {!loading && items.length === 0 && (
+        <p>No watched products yet.</p>
+      )}
+
+      {items.map((product) => (
+        <div
+          key={product.id}
+          style={{
+            border: "1px solid #ddd",
+            padding: "16px",
+            marginBottom: "16px",
+            borderRadius: "8px",
+          }}
+        >
+          <h3>{product.title}</h3>
+
+          <p>
+            {product.brand} {product.model}
+          </p>
+
+          {product.image_url && (
+            <img
+              src={product.image_url}
+              alt={product.title}
+              width={150}
+            />
+          )}
+        </div>
+      ))}
+    </div>
+  );
 }
