@@ -9,6 +9,17 @@ export async function addToWatchlist(
   email: string,
   productId: string
 ) {
+  const { data: existing } = await supabase
+    .from("watches")
+    .select("id")
+    .eq("email", email)
+    .eq("product_id", productId)
+    .limit(1);
+
+  if (existing && existing.length > 0) {
+    return;
+  }
+
   const { error } = await supabase
     .from("watches")
     .insert({
