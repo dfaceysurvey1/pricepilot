@@ -1,0 +1,26 @@
+PHASE 1 (DONE)
+-------------
+Authentication
+Watchlist
+Product pages
+Supabase integration
+Vercel deployment
+
+PHASE 2
+-------
+Homepage categories
+Category pages
+Search
+Multiple product categories
+
+PHASE 3
+-------
+Target prices
+Price drop detection
+Email alerts
+
+PHASE 4
+-------
+Retailer feeds
+Admin dashboard
+Bulk imports
