@@ -9,10 +9,16 @@ export default function LoginPage() {
   const [email, setEmail] = useState<string | null>(null);
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => {
-      setEmail(data.user?.email ?? null);
-    });
-  }, []);
+  supabase.auth.getUser().then(({ data }) => {
+    const userEmail = data.user?.email ?? null;
+
+    setEmail(userEmail);
+
+    if (userEmail) {
+      localStorage.setItem("email", userEmail);
+    }
+  });
+}, []);
 
   if (email) {
     return (
