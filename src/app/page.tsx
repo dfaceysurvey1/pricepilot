@@ -1,40 +1,90 @@
-import Link from "next/link"; 
-import { supabase } from "../lib/supabase"; 
- 
-export default async function Home() { 
-  const { data: products, error } = await supabase 
-    .from("products") 
-    .select("category,title,slug") 
-    .order("title"); 
- 
-  const categories = [...new Set(products?.map(p => p.category) ?? [])]; 
- 
-  return ( 
-    <main style={{ padding: "24px", maxWidth: "900px", margin: "0 auto" }}> 
-      <h1>PricePilot</h1> 
-      <p>Compare prices, track products, and receive price alerts.</p> 
- 
-      <p><Link href="/watchlist">My Watchlist</Link></p> 
- 
-      <h2>Browse Categories</h2> 
- 
-      {categories.map(category => ( 
-        <div key={category}> 
-          <Link href={`/category/${category}`}>{category}</Link> 
-        </div> 
-      ))} 
- 
-      <h2>All Products</h2> 
- 
-      {products?.map(product => ( 
-        <div key={product.slug}> 
-          <Link href={`/product/${product.slug}`}> 
-            {product.title} 
-          </Link> 
-        </div> 
-      ))} 
- 
-      {error && <pre>{JSON.stringify(error,null,2)}</pre>} 
-    </main> 
-  ); 
+import Link from "next/link";
+import { supabase } from "../lib/supabase";
+import CategoryCard from "@/components/CategoryCard";
+import ProductCard from "@/components/ProductCard";
+import SearchBar from "@/components/SearchBar";
+
+export default async function Home() {
+  const { data: products, error } = await supabase
+    .from("products")
+    .select("id,title,slug,category,brand")
+    .order("title");
+
+  const categories = [
+    ...new Set(products?.map((p) => p.category) ?? []),
+  ];
+
+  return (
+    <main
+      style={{
+        padding: "24px",
+        maxWidth: "1200px",
+        margin: "0 auto",
+      }}
+    >
+      <h1>PricePilot</h1>
+
+      <p>
+        Compare prices, track products, and receive
+        price alerts.
+      </p>
+
+      <div style={{ marginBottom: "24px" }}>
+        <SearchBar />
+      </div>
+
+      <p>
+        <Link href="/watchlist">
+          My Watchlist
+        </Link>
+      </p>
+
+      <h2>Browse Categories</h2>
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns:
+            "repeat(auto-fit,minmax(220px,1fr))",
+          gap: "16px",
+          marginBottom: "32px",
+        }}
+      >
+        {categories.map((category) => (
+          <CategoryCard
+            key={category}
+            title={
+              category.charAt(0).toUpperCase() +
+              category.slice(1)
+            }
+            slug={category}
+          />
+        ))}
+      </div>
+
+      <h2>All Products</h2>
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns:
+            "repeat(auto-fit,minmax(280px,1fr))",
+          gap: "16px",
+        }}
+      >
+        {products?.map((product) => (
+          <ProductCard
+            key={product.slug}
+            product={product}
+          />
+        ))}
+      </div>
+
+      {error && (
+        <pre>
+          {JSON.stringify(error, null, 2)}
+        </pre>
+      )}
+    </main>
+  );
 }
