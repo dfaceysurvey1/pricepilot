@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
 
 const supabase = createClient(
@@ -9,6 +10,8 @@ const supabase = createClient(
 );
 
 export default function WatchlistPage() {
+  const router = useRouter();
+
   const [items, setItems] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -21,7 +24,7 @@ export default function WatchlistPage() {
       const email = localStorage.getItem("email");
 
       if (!email) {
-        setLoading(false);
+        router.push("/login");
         return;
       }
 

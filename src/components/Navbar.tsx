@@ -27,10 +27,11 @@ export default function Navbar() {
     setEmail(user?.email ?? null);
   }
 
-  async function signOut() {
-    await supabase.auth.signOut();
-    window.location.href = "/";
-  }
+async function signOut() {
+  localStorage.removeItem("email");
+  await supabase.auth.signOut();
+  window.location.href = "/";
+}
 
   return (
     <nav
