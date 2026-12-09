@@ -6,6 +6,10 @@ function dollars(cents: number | null) {
   return `A$${(cents / 100).toFixed(0)}`;
 }
 
+function formatDate(date: string) {
+  return new Date(date).toLocaleDateString("en-AU");
+}
+
 export default async function ProductPage({
   params,
 }: {
@@ -66,7 +70,82 @@ export default async function ProductPage({
         )}
       </p>
 
-Product ID: {product.id}
+      <h2>Price History</h2>
+
+      {product.priceHistory?.length ? (
+        <table
+          style={{
+            width: "100%",
+            borderCollapse: "collapse",
+            marginBottom: "24px",
+          }}
+        >
+          <thead>
+            <tr>
+              <th
+                style={{
+                  textAlign: "left",
+                  padding: "8px",
+                  borderBottom: "1px solid #ddd",
+                }}
+              >
+                Date
+              </th>
+
+              <th
+                style={{
+                  textAlign: "right",
+                  padding: "8px",
+                  borderBottom: "1px solid #ddd",
+                }}
+              >
+                Price
+              </th>
+            </tr>
+          </thead>
+
+          <tbody>
+            {product.priceHistory.map(
+              (
+                row: {
+                  effective_price_cents: number;
+                  observed_at: string;
+                },
+                index: number
+              ) => (
+                <tr key={index}>
+                  <td
+                    style={{
+                      padding: "8px",
+                      borderBottom:
+                        "1px solid #f0f0f0",
+                    }}
+                  >
+                    {formatDate(row.observed_at)}
+                  </td>
+
+                  <td
+                    style={{
+                      padding: "8px",
+                      borderBottom:
+                        "1px solid #f0f0f0",
+                      textAlign: "right",
+                    }}
+                  >
+                    {dollars(
+                      row.effective_price_cents
+                    )}
+                  </td>
+                </tr>
+              )
+            )}
+          </tbody>
+        </table>
+      ) : (
+        <p>No price history available.</p>
+      )}
+
+      <p>Product ID: {product.id}</p>
 
       <WatchButton productId={product.id} />
     </main>

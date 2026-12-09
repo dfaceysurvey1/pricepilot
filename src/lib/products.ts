@@ -18,8 +18,20 @@ export async function getProductBySlug(slug: string) {
     .eq("product_id", product.id)
     .single();
 
+  const { data: priceHistory } = await supabase
+    .from("price_observations")
+    .select(
+      `
+      effective_price_cents,
+      observed_at
+    `
+    )
+    .eq("product_id", product.id)
+    .order("observed_at", { ascending: false });
+
   return {
     ...product,
     pricing,
+    priceHistory: priceHistory || [],
   };
 }
