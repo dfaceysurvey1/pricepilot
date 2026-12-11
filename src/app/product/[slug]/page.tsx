@@ -10,6 +10,39 @@ function formatDate(date: string) {
   return new Date(date).toLocaleDateString("en-AU");
 }
 
+function percentageAboveLowest(
+  current: number | null,
+  lowest: number | null
+) {
+  if (!current || !lowest) return null;
+
+  return (
+    ((current - lowest) / lowest) * 100
+  ).toFixed(1);
+}
+
+function recommendation(
+  current: number | null,
+  lowest: number | null
+) {
+  if (!current || !lowest) {
+    return "No recommendation available";
+  }
+
+  const percent =
+    ((current - lowest) / lowest) * 100;
+
+  if (percent <= 5) {
+    return "✅ Good time to buy";
+  }
+
+  if (percent <= 15) {
+    return "🟡 Reasonable price";
+  }
+
+  return "🔴 Consider waiting for a sale";
+}
+
 export default async function ProductPage({
   params,
 }: {
@@ -22,6 +55,23 @@ export default async function ProductPage({
   if (!product) {
     return <h1>Product not found</h1>;
   }
+
+  const currentPrice =
+    product.pricing?.current_price_cents ?? null;
+
+  const lowestPrice =
+    product.pricing?.lowest_price_cents ?? null;
+
+  const difference =
+    currentPrice && lowestPrice
+      ? currentPrice - lowestPrice
+      : null;
+
+  const percentage =
+    percentageAboveLowest(
+      currentPrice,
+      lowestPrice
+    );
 
   return (
     <main
@@ -67,6 +117,30 @@ export default async function ProductPage({
         Median:{" "}
         {dollars(
           product.pricing?.median_price_cents
+        )}
+      </p>
+
+      <h2>Price Insights</h2>
+
+      <p>
+        Current vs Lowest:{" "}
+        {difference !== null
+          ? dollars(difference)
+          : "-"}
+      </p>
+
+      <p>
+        Percentage Above Low:{" "}
+        {percentage
+          ? `${percentage}%`
+          : "-"}
+      </p>
+
+      <p>
+        Recommendation:{" "}
+        {recommendation(
+          currentPrice,
+          lowestPrice
         )}
       </p>
 
