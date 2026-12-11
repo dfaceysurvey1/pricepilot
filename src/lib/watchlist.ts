@@ -24,11 +24,32 @@ export async function addToWatchlist(
   const { error } = await supabase
     .from("watches")
     .insert({
-  email,
-  product_id: productId,
-  target_price_cents: targetPriceCents,
-  notifications_enabled: true,
-});
+      email,
+      product_id: productId,
+      target_price_cents: targetPriceCents,
+      notifications_enabled: true,
+    });
+
+  if (error) {
+    throw error;
+  }
+}
+
+export async function removeFromWatchlist(
+  email: string,
+  productId: string
+) {
+  const { error } = await supabase
+    .from("watches")
+    .delete()
+    .eq("email", email)
+    .eq("product_id", productId);
+
+  console.log("Delete watch result", {
+    email,
+    productId,
+    error,
+  });
 
   if (error) {
     throw error;

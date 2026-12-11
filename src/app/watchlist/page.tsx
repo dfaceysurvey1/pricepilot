@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
+import { removeFromWatchlist } from "@/lib/watchlist";
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -82,6 +83,31 @@ export default function WatchlistPage() {
       console.error(err);
     } finally {
       setLoading(false);
+    }
+  }
+
+  async function handleRemove(
+    productId: string
+  ) {
+    try {
+      const email =
+        localStorage.getItem("email");
+
+      if (!email) return;
+
+      await removeFromWatchlist(
+        email,
+        productId
+      );
+
+      setItems((current) =>
+        current.filter(
+          (item) => item.id !== productId
+        )
+      );
+    } catch (err) {
+      console.error(err);
+      alert("Failed to remove watch");
     }
   }
 
@@ -173,6 +199,23 @@ export default function WatchlistPage() {
               width={150}
             />
           )}
+
+          <button
+            onClick={() =>
+              handleRemove(product.id)
+            }
+            style={{
+              marginTop: "12px",
+              padding: "8px 12px",
+              background: "#dc2626",
+              color: "white",
+              border: "none",
+              borderRadius: "8px",
+              cursor: "pointer",
+            }}
+          >
+            Remove Watch
+          </button>
         </div>
       ))}
     </div>
