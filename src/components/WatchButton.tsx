@@ -50,7 +50,7 @@ export default function WatchButton({
         display: "flex",
         flexDirection: "column",
         gap: "12px",
-        maxWidth: "300px",
+        maxWidth: "320px",
       }}
     >
       <label>
@@ -59,7 +59,7 @@ export default function WatchButton({
 
       <input
         type="number"
-        placeholder="130"
+        placeholder="Enter target price"
         value={targetPrice}
         onChange={(e) =>
           setTargetPrice(e.target.value)
@@ -70,6 +70,17 @@ export default function WatchButton({
           borderRadius: "8px",
         }}
       />
+
+      <p
+        style={{
+          fontSize: "12px",
+          color: "#666",
+          margin: 0,
+        }}
+      >
+        Get notified when the price falls to
+        your target.
+      </p>
 
       <button
         onClick={handleClick}

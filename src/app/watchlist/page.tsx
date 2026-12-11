@@ -114,7 +114,35 @@ export default function WatchlistPage() {
   return (
     <div style={{ padding: "24px" }}>
       <h1>My Watchlist</h1>
+{!loading && (
+  <div
+    style={{
+      display: "flex",
+      gap: "24px",
+      marginBottom: "24px",
+    }}
+  >
+    <div>
+      <strong>{items.length}</strong>
+      <div>Tracked Products</div>
+    </div>
 
+    <div>
+      <strong>
+        {
+          items.filter(
+            (p) =>
+              p.pricing?.current_price_cents &&
+              p.watch?.target_price_cents &&
+              p.pricing.current_price_cents <=
+                p.watch.target_price_cents
+          ).length
+        }
+      </strong>
+      <div>Targets Reached</div>
+    </div>
+  </div>
+)}
       {loading && <p>Loading...</p>}
 
       {!loading && items.length === 0 && (
@@ -125,11 +153,14 @@ export default function WatchlistPage() {
         <div
           key={product.id}
           style={{
-            border: "1px solid #ddd",
-            padding: "16px",
-            marginBottom: "16px",
-            borderRadius: "8px",
-          }}
+  border: "1px solid #ddd",
+  padding: "20px",
+  marginBottom: "16px",
+  borderRadius: "12px",
+  background: "#ffffff",
+  boxShadow:
+    "0 1px 3px rgba(0,0,0,0.08)",
+}}
         >
           <h3>{product.title}</h3>
 
@@ -157,6 +188,26 @@ export default function WatchlistPage() {
             </>
           )}
 
+{!product.watch?.target_price_cents && (
+  <div
+    style={{
+      marginTop: "12px",
+      padding: "12px",
+      borderRadius: "8px",
+      background: "#f3f4f6",
+      border: "1px solid #d1d5db",
+    }}
+  >
+    <strong>
+      No target price configured
+    </strong>
+
+    <div>
+      Add this product again with a target
+      price to enable alerts.
+    </div>
+  </div>
+)}
           {product.pricing?.current_price_cents &&
             product.watch
               ?.target_price_cents && (
@@ -181,14 +232,30 @@ export default function WatchlistPage() {
                   ).toFixed(0)}
                 </p>
 
-                <p>
-                  {product.pricing
-                    .current_price_cents <=
-                  product.watch
-                    .target_price_cents
-                    ? "🟢 Target Reached"
-                    : "🔴 Waiting for Price Drop"}
-                </p>
+                <div
+  style={{
+    marginTop: "12px",
+    padding: "12px",
+    borderRadius: "8px",
+    background:
+      product.pricing.current_price_cents <=
+      product.watch.target_price_cents
+        ? "#dcfce7"
+        : "#fee2e2",
+    border:
+      product.pricing.current_price_cents <=
+      product.watch.target_price_cents
+        ? "1px solid #22c55e"
+        : "1px solid #ef4444",
+  }}
+>
+  <strong>
+    {product.pricing.current_price_cents <=
+    product.watch.target_price_cents
+      ? "🟢 Target Reached"
+      : "🔴 Waiting for Price Drop"}
+  </strong>
+</div>
               </>
             )}
 

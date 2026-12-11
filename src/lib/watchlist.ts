@@ -18,6 +18,19 @@ export async function addToWatchlist(
     .limit(1);
 
   if (existing && existing.length > 0) {
+    const { error } = await supabase
+      .from("watches")
+      .update({
+        target_price_cents: targetPriceCents,
+        notifications_enabled: true,
+      })
+      .eq("email", email)
+      .eq("product_id", productId);
+
+    if (error) {
+      throw error;
+    }
+
     return;
   }
 
@@ -34,7 +47,6 @@ export async function addToWatchlist(
     throw error;
   }
 }
-
 export async function removeFromWatchlist(
   email: string,
   productId: string
