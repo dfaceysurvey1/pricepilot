@@ -7,7 +7,8 @@ const supabase = createClient(
 
 export async function addToWatchlist(
   email: string,
-  productId: string
+  productId: string,
+  targetPriceCents: number | null
 ) {
   const { data: existing } = await supabase
     .from("watches")
@@ -23,9 +24,11 @@ export async function addToWatchlist(
   const { error } = await supabase
     .from("watches")
     .insert({
-      email,
-      product_id: productId,
-    });
+  email,
+  product_id: productId,
+  target_price_cents: targetPriceCents,
+  notifications_enabled: true,
+});
 
   if (error) {
     throw error;

@@ -28,10 +28,11 @@ export default function WatchlistPage() {
         return;
       }
 
-      const { data: watches, error: watchError } = await supabase
-        .from("watches")
-        .select("*")
-        .eq("email", email);
+      const { data: watches, error: watchError } =
+        await supabase
+          .from("watches")
+          .select("*")
+          .eq("email", email);
 
       if (watchError) throw watchError;
 
@@ -41,16 +42,42 @@ export default function WatchlistPage() {
         return;
       }
 
-      const productIds = watches.map((w) => w.product_id);
+      const productIds = watches.map(
+        (w) => w.product_id
+      );
 
-      const { data: products, error: productError } = await supabase
-        .from("products")
-        .select("*")
-        .in("id", productIds);
+      const { data: products, error: productError } =
+        await supabase
+          .from("products")
+          .select("*")
+          .in("id", productIds);
 
       if (productError) throw productError;
 
-      setItems(products || []);
+      const { data: pricing } = await supabase
+        .from("product_price_summary")
+        .select("*")
+        .in("product_id", productIds);
+
+      const combined = (products || []).map(
+        (product) => {
+          const watch = watches.find(
+            (w) => w.product_id === product.id
+          );
+
+          const price = pricing?.find(
+            (p) => p.product_id === product.id
+          );
+
+          return {
+            ...product,
+            watch,
+            pricing: price,
+          };
+        }
+      );
+
+      setItems(combined);
     } catch (err) {
       console.error(err);
     } finally {
@@ -83,6 +110,61 @@ export default function WatchlistPage() {
           <p>
             {product.brand} {product.model}
           </p>
+
+          {product.watch?.target_price_cents && (
+            <>
+              <p>
+                Target Price: A$
+                {(
+                  product.watch
+                    .target_price_cents / 100
+                ).toFixed(0)}
+              </p>
+
+              <p>
+                Notifications:{" "}
+                {product.watch
+                  .notifications_enabled
+                  ? "✅ Enabled"
+                  : "❌ Disabled"}
+              </p>
+            </>
+          )}
+
+          {product.pricing?.current_price_cents &&
+            product.watch
+              ?.target_price_cents && (
+              <>
+                <p>
+                  Current Price: A$
+                  {(
+                    product.pricing
+                      .current_price_cents / 100
+                  ).toFixed(0)}
+                </p>
+
+                <p>
+                  Difference: A$
+                  {(
+                    (
+                      product.pricing
+                        .current_price_cents -
+                      product.watch
+                        .target_price_cents
+                    ) / 100
+                  ).toFixed(0)}
+                </p>
+
+                <p>
+                  {product.pricing
+                    .current_price_cents <=
+                  product.watch
+                    .target_price_cents
+                    ? "🟢 Target Reached"
+                    : "🔴 Waiting for Price Drop"}
+                </p>
+              </>
+            )}
 
           {product.image_url && (
             <img

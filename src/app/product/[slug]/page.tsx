@@ -1,5 +1,6 @@
 import { getProductBySlug } from "@/lib/products";
 import WatchButton from "@/components/WatchButton";
+import PriceHistoryChart from "@/components/PriceHistoryChart";
 
 function dollars(cents: number | null) {
   if (cents == null) return "-";
@@ -143,6 +144,12 @@ export default async function ProductPage({
           lowestPrice
         )}
       </p>
+
+       <h2>Price History Chart</h2>
+
+	<PriceHistoryChart
+ 	 history={product.priceHistory}
+	/>
 
       <h2>Price History</h2>
 
