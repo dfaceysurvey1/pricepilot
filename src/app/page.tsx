@@ -62,7 +62,7 @@ export default async function Home() {
         ))}
       </div>
 
-      <h2>All Products</h2>
+      <h2>Featured Products</h2>
 
       <div
         style={{
@@ -72,7 +72,7 @@ export default async function Home() {
           gap: "16px",
         }}
       >
-        {products?.map((product) => (
+        {products?.slice(0, 6).map((product) => (
           <ProductCard
             key={product.slug}
             product={product}
