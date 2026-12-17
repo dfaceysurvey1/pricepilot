@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { supabase } from "@/lib/supabase";
+import { supabase } from "@/lib/supabase-client";
 import { addToWatchlist } from "@/lib/watchlist";
 
 export default function WatchButton({
@@ -9,37 +9,66 @@ export default function WatchButton({
 }: {
   productId: string;
 }) {
-  const [targetPrice, setTargetPrice] =
-    useState("");
+  const [targetPrice, setTargetPrice] = useState("");
+  const [saving, setSaving] = useState(false);
 
   async function handleClick() {
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
+    if (saving) return;
 
-    if (!user) {
-      alert("Please sign in first");
-      return;
-    }
+    setSaving(true);
 
     try {
-      const targetPriceCents =
-        targetPrice.trim() === ""
-          ? null
-          : Math.round(
-              Number(targetPrice) * 100
-            );
+      const {
+        data: { user },
+        error,
+      } = await supabase.auth.getUser();
+
+      if (error) throw error;
+
+      if (!user?.email) {
+        alert("Please sign in first.");
+        return;
+      }
+
+      let targetPriceCents: number | null = null;
+
+      const input = targetPrice.trim();
+
+      if (input !== "") {
+        if (!/^\d+(\.\d{1,2})?$/.test(input)) {
+          alert("Enter a valid price with up to two decimals.");
+          return;
+        }
+
+        targetPriceCents = Math.round(Number(input) * 100);
+
+        if (
+          !Number.isSafeInteger(targetPriceCents) ||
+          targetPriceCents <= 0 ||
+          targetPriceCents > 2147483647
+        ) {
+          alert("Enter a valid positive target price.");
+          return;
+        }
+      }
 
       await addToWatchlist(
-        user.email!,
+        user.email,
         productId,
         targetPriceCents
       );
 
-      alert("Added to watchlist!");
-    } catch (error: any) {
+      alert("Watchlist updated successfully!");
+    } catch (error: unknown) {
       console.error(error);
-      alert(error.message);
+
+      alert(
+        error instanceof Error
+          ? error.message
+          : "Failed to update watchlist."
+      );
+    } finally {
+      setSaving(false);
     }
   }
 
@@ -53,17 +82,19 @@ export default function WatchButton({
         maxWidth: "320px",
       }}
     >
-      <label>
+      <label htmlFor={`watch-target-${productId}`}>
         Target Price (AUD)
       </label>
 
       <input
+        id={`watch-target-${productId}`}
         type="number"
+        min="0.01"
+        max="21474836.47"
+        step="0.01"
         placeholder="Enter target price"
         value={targetPrice}
-        onChange={(e) =>
-          setTargetPrice(e.target.value)
-        }
+        onChange={(e) => setTargetPrice(e.target.value)}
         style={{
           padding: "10px",
           border: "1px solid #ddd",
@@ -78,22 +109,23 @@ export default function WatchButton({
           margin: 0,
         }}
       >
-        Get notified when the price falls to
-        your target.
+        Get notified when the price falls to your target.
       </p>
 
       <button
+        type="button"
         onClick={handleClick}
+        disabled={saving}
         style={{
           padding: "12px 20px",
           background: "#2563eb",
           color: "white",
           border: "none",
           borderRadius: "8px",
-          cursor: "pointer",
+          cursor: saving ? "wait" : "pointer",
         }}
       >
-        WATCH PRICE
+        {saving ? "SAVING..." : "WATCH PRICE"}
       </button>
     </div>
   );
