@@ -1,0 +1,9 @@
+﻿{
+    "schedules":  {
+                      "pricepilot-readonly-monitor":  {
+                                                          "schedule":  "0 2 * * *",
+                                                          "path":  "/api/cron/price-alerts",
+                                                          "requestMethod":  "GET"
+                                                      }
+                  }
+}
